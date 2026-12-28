@@ -1,0 +1,40 @@
+{
+  "base": {
+    "README.md": "f6a88d8dba8986495c8274f7bc142c72919307982bb6b200a81fcf2acd509d17",
+    "config.json": "ddec8b81d079d218ce9e54fc0af5d1d5937d6d53b5d42e70c1f251a1cebc830d",
+    "pytorch_model.bin": "dd5b5d93e2db101aaf281df0ea1216c07ad73620ff59c5b42dccac4bf2eef5b5",
+    "spm.model": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+    "tokenizer_config.json": "3f3978e0c036f2c2588cac34a6047cbb0af0b0dc1814254e291028529805496d"
+  },
+  "batch": 12,
+  "checkpoint": "9af2993087bd5fc5d4b62398b0429f8c91af2509cbe565d0edd3ca2009b6b751",
+  "encoder": "microsoft/deberta-v3-large",
+  "epoch": 6,
+  "files": {
+    "span_ner/__init__.py": "97512fdbf37e233c352fe42e2be2cd3f6c2bb4e9d55f45a735361db5401904ad",
+    "span_ner/deberta/__init__.py": "d78f91a813363a5e38ceddc2623ffae47d4798a5d653c8c649dcc8aa43735756",
+    "span_ner/deberta/export.py": "3488eb9cb7a2e675cd4771509a725a52a311111795df19c0710892473594bf36",
+    "span_ner/deberta/infer.py": "8b7f586f6e1410e876dab2e2fcb024d55ecf2648592095dbb8ddc0aa348c257f",
+    "span_ner/deberta/run.py": "4eb2aa479cc63732a048a752351dc98a20a28e801064d7385286e90c5bff4f2b",
+    "span_ner/deberta/tokenization.py": "dd742611aaddd38ebde91cf8365b9ddb84631e00dcc0f52c6fbbe33f8aaf021c",
+    "span_ner/model.py": "04f7cd4bc00309efad02d76fc977781877496e47b8d4d9e47c10b93773c9b35b",
+    "span_ner/packing.py": "732d4f7f442cc1e9153e4e57f57e2364ca2276b7c822b6f2be7dec8b0dc4aa87",
+    "span_ner/run.py": "782871b6cc7f39bb39f19b670a29da48b7a049421e6d0d5a6d9f02e4da15071f"
+  },
+  "labels": [
+    "DataSource",
+    "Dataset",
+    "DatasetGeneric",
+    "MLModel",
+    "MLModelGeneric",
+    "Method",
+    "ModelArchitecture",
+    "ReferenceLink",
+    "Task",
+    "URL"
+  ],
+  "revision": "64a8c8eab3e352a784c658aef62be1662607476f",
+  "seed": 45,
+  "threshold": 0,
+  "width": 64
+}

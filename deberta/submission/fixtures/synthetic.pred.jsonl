@@ -1,0 +1,2 @@
+{"doc_id":"SYNTHETIC-a","sentences":[["A","tiny","net","."],["Δ","works","!"]],"predicted_ner":[[[1,2,"MLModelGeneric"],[2,2,"ModelArchitecture"],[1,2,"Method"]],[[4,4,"MLModel"]]],"predicted_rel":[[],[]]}
+{"doc_id":"SYNTHETIC-b","sentences":[["零","。"]],"predicted_ner":[[]],"predicted_rel":[[]]}
