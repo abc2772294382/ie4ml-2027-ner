@@ -10,6 +10,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | A span reranker fits logistic regression on four out-of-fold splits using both the GlobalPointer and SciBERT scores. It accepts candidates at probability >= 0.38. | [Fold training, scoring, fitting and packaging](cross/README.md) |
 | Combined root | The semantic reranker augments the cross model with word-level evidence from Qwen3-4B-Base. It uses the third Qwen epoch, 27 features and a fixed probability threshold of 0.38 inclusive. | [Complete workflow](semq/README.md) and [Qwen setup](qwen/README.md) |
 | Combined root | The exploratory mix averages two sets of word logits, then averages the logistic and tree probabilities at the same inclusive 0.38 threshold. | [Paired workflow](mix/README.md) |
+| Combined root | The seven-projection mix replaces the 8B adapters and repeats the paired training comparison. | [Guarded workflow](mix_adapt/README.md) |
 
 ## Inputs and environment
 
@@ -30,6 +31,61 @@ Follow the [mix guide](mix/README.md) from the root of a fresh private copy. Kee
 Use the model setup from the Qwen guide with the 4B files in `qwen/base/` and the 8B files in `scale8/base/`. For this combined run, use the paths and commands in the mix guide throughout. The standalone guides use different working paths. Set `PYTHONPATH` to the absolute path of the shared `qwen/` directory only for the paired word commands. Unset it before running the CPU commands. Use the separate CPU environment with `mix/requirements.txt`. For authorized blind inference, set `EVAL_SHA` as above and `PROJECTION_SHA` to the verified SHA-256 of `work/evaluation.blind.jsonl` from the cross guide. The reference projection digest is `f4b2bc3d637f0fbfbe06a8764df08da48feaccff80a9d3f324ba7d15c2794c13`.
 
 The training comparison missed the prespecified 0.003 minimum improvement in partial micro F1. Keep the negative audit result and retain the preceding semantic model as the reference. The separate prediction commands reproduce the fixed exploratory choice. They do not change the audit or perform selection. The final local archive is `work/mix_blind/predictions.zip`.
+
+## Running the seven-projection mix
+
+Start at the common root. Follow **Running the exploratory mix** above through its CPU training and audit once. Keep both reference fits and the original negative audit. Reuse the same word inputs, the 4B opening-context scores, the two span encoders and the pinned 8B base. The new right branch adds key, attention output and three feed-forward projections to query and value. See the [classifier guide](adapt/README.md) for its initialization and base terms. For this combined run use the paths below in place of its standalone paths.
+
+In the 8B environment with `scale8/requirements.txt`, use fresh processes for four independent folds and the full fit. Store the new scores separately from `work/scale8`.
+
+~~~sh
+set -e
+export PYTHONPATH="$PWD/qwen" QWEN_BASE="$PWD/scale8/base"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+python -B -m unittest -v adapt.test_adapt qwen_ner.test_packing
+for i in 0 1 2 3
+do
+  python -B -m adapt.run fold --base scale8/base --data work/lang --train inputs/train.jsonl --fold "$i" --out "work/adapt/fold$i"
+  python -B -m adapt.check --source "work/lang/held$i.jsonl" --out "work/adapt/fold$i" --receipt "work/seven_check$i.json"
+done
+python -B -m adapt.run full --base scale8/base --data work/lang --train inputs/train.jsonl --out work/adapt_full
+unset PYTHONPATH QWEN_BASE
+~~~
+
+Switch to the CPU environment. Run **CPU reproduction and training decision** in the [guarded workflow](mix_adapt/README.md) in order, including both bindings. The shared training command accepts either family in the `--scale8` slot. Use `work/adapt` for the new fit. Keep both bindings and all fitted files unchanged. Check both training comparisons before validation. Prediction checks the binding but does not enforce the decision.
+
+~~~sh
+python -B -c 'import json, sys; sys.exit(0 if json.load(open("work/seven_decision.json"))["passed"] is True else 1)'
+~~~
+
+After a pass, return to the 8B environment for validation.
+
+~~~sh
+export PYTHONPATH="$PWD/qwen" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+python -B -m adapt.run validation --base scale8/base --data work/lang --model work/adapt_full --out work/adapt/validation
+python -B -m adapt.check --source work/lang/validation.jsonl --out work/adapt/validation --receipt work/seven_validation_check.json
+unset PYTHONPATH
+~~~
+
+In the CPU environment run the validation command under **Unlabeled prediction** in the guarded workflow. Preserve its output, then score it separately.
+
+~~~sh
+cd deberta
+python -B -E -S -m submission check --source validation --input ../work/validation.blind.jsonl --pred ../work/seven_val.jsonl
+python -B -m evaluation score --train ../inputs/train.jsonl --gold ../inputs/validation.jsonl --pred ../work/seven_val.jsonl --strict --out ../work/seven_report.json
+cd ..
+~~~
+
+For authorized blind inference, use the cross and exploratory mix guides through the dense exports, `work/lang_blind` and `work/intro/evaluation`. Reuse verified outputs if already present. The old 8B evaluation is unnecessary. With the same verified `EVAL_SHA` and `PROJECTION_SHA`, run the full three-epoch adapter in the 8B environment.
+
+~~~sh
+export PYTHONPATH="$PWD/qwen" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+python -B -m adapt.run evaluation --base scale8/base --data work/lang_blind --model work/adapt_full --out work/adapt/evaluation --expected-sha "$EVAL_SHA" --expected-projection "$PROJECTION_SHA"
+python -B -m adapt.check --source work/lang_blind/evaluation.jsonl --out work/adapt/evaluation --receipt work/seven_evaluation_check.json
+unset PYTHONPATH
+~~~
+
+Return to the CPU environment and run the final block of the guarded workflow from the common root. It creates and verifies `work/seven_blind/predictions.zip`. Use the guarded prediction command for this branch throughout.
 
 ## Reproduction and output
 
