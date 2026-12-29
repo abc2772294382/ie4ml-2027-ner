@@ -1,6 +1,6 @@
 # IE4ML 2027 Task 1 | Named entity recognition
 
-Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml_shared_task.html). Each produces its own predictions and archive. Start in the working directory listed below and follow the directory changes in each guide, in a private working copy. Preserve the original file bytes. Source files use LF. The pinned Qwen inventory (`qwen/qwen_ner/assets.json`) uses CRLF with no final newline. Use a source archive or disable automatic CRLF conversion before checkout.
+Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml_shared_task.html). Each produces its own predictions and archive. Start in the working directory listed below and follow the directory changes in each guide, in a private working copy. Preserve the original file bytes. Source files use LF. The pinned Qwen inventories (`qwen/qwen_ner/assets.json` and `scale8/assets.json`) use CRLF with no final newline. Use a source archive or disable automatic CRLF conversion before checkout.
 
 | Working directory | Model and decision rule | Start here |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | `deberta/` | The word tagger uses a separate DeBERTa-v3-large model with two BILOU tag sequences per entity type. The reference used epoch 6 and a 0.5 penalty per non-background tag. | [Word tagging and packaging](deberta/token_ner/README.md) |
 | Combined root | A span reranker fits logistic regression on four out-of-fold splits using both the GlobalPointer and SciBERT scores. It accepts candidates at probability >= 0.38. | [Fold training, scoring, fitting and packaging](cross/README.md) |
 | Combined root | The semantic reranker augments the cross model with word-level evidence from Qwen3-4B-Base. It uses the third Qwen epoch, 27 features and a fixed probability threshold of 0.38 inclusive. | [Complete workflow](semq/README.md) and [Qwen setup](qwen/README.md) |
+| Combined root | The exploratory mix averages two sets of word logits, then averages the logistic and tree probabilities at the same inclusive 0.38 threshold. | [Paired workflow](mix/README.md) |
 
 ## Inputs and environment
 
@@ -21,6 +22,14 @@ For encoder training and inference, use a separate Python 3.12.3 environment per
 Start at the combined root in a fresh private copy. Follow the [semantic guide](semq/README.md) in order. The Qwen classifier supplies evidence to this workflow. Use the [pinned base](https://huggingface.co/Qwen/Qwen3-4B-Base/tree/906bfd4b4dc7f14ee4320094d8b41684abff8539) in `qwen/base/` and a separate environment with `qwen/requirements.txt`. Keep the two span encoders in their own environments and use `semq/requirements.txt` for CPU fitting. The encoder commands require a CUDA-compatible device with BF16 support. Qwen also uses scaled dot-product attention. CPU-only execution covers cached-score replay and tests.
 
 Use `inputs/` at the combined root throughout this workflow. The [Qwen guide](qwen/README.md) also has a standalone example with different paths. Use the commands in the semantic guide for the combined run. Start a new Python process for each command to keep the identically named helper modules separate. Leave `CROSS_SYSTEMS`, `QWEN_BASE` and custom project paths in `PYTHONPATH` unset. Run the Qwen tests with its pinned tokenizer in place. For an authorized evaluation run, verify the unmodified organizer file and set `EVAL_SHA` to its SHA-256 before step 5. The reference input digest is `cd8b2040178877f1a9a7d31f83f52a50e36d6fc5072ad6135470a72b4ca1e74c`.
+
+## Running the exploratory mix
+
+Follow the [mix guide](mix/README.md) from the root of a fresh private copy. Keep the organizer files in `inputs/`. Follow the cross guide once through validation, then steps 2 and 3 of the semantic guide to build the comparison baseline. The original 4B word scores are used only for that comparison. The paired model uses the same span exports and two separate third-epoch fits, [4B with opening context](intro/README.md) and [8B with the original input](scale8/README.md). Both use query and value adapters. Their guides link to the pinned public bases and terms.
+
+Use the model setup from the Qwen guide with the 4B files in `qwen/base/` and the 8B files in `scale8/base/`. For this combined run, use the paths and commands in the mix guide throughout. The standalone guides use different working paths. Set `PYTHONPATH` to the absolute path of the shared `qwen/` directory only for the paired word commands. Unset it before running the CPU commands. Use the separate CPU environment with `mix/requirements.txt`. For authorized blind inference, set `EVAL_SHA` as above and `PROJECTION_SHA` to the verified SHA-256 of `work/evaluation.blind.jsonl` from the cross guide. The reference projection digest is `f4b2bc3d637f0fbfbe06a8764df08da48feaccff80a9d3f324ba7d15c2794c13`.
+
+The training comparison missed the prespecified 0.003 minimum improvement in partial micro F1. Keep the negative audit result and retain the preceding semantic model as the reference. The separate prediction commands reproduce the fixed exploratory choice. They do not change the audit or perform selection. The final local archive is `work/mix_blind/predictions.zip`.
 
 ## Reproduction and output
 
