@@ -12,6 +12,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | The exploratory mix averages two sets of word logits, then averages the logistic and tree probabilities at the same inclusive 0.38 threshold. | [Paired workflow](mix/README.md) |
 | Combined root | The seven-projection mix replaces the 8B adapters and repeats the paired training comparison. | [Guarded workflow](mix_adapt/README.md) |
 | Combined root | The ordered overlap reranker preserves each paper's seven-projection output count and changes the within-paper ranking. | [Training, blind inference and packaging](rerank/README.md) |
+| Combined root | The neural overlap vote adds a third probability estimate while preserving each paper's output count. | [Training, tests and prediction](neighbor/README.md) |
 
 ## Inputs and environment
 
