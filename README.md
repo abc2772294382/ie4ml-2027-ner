@@ -11,6 +11,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | The semantic reranker augments the cross model with word-level evidence from Qwen3-4B-Base. It uses the third Qwen epoch, 27 features and a fixed probability threshold of 0.38 inclusive. | [Complete workflow](semq/README.md) and [Qwen setup](qwen/README.md) |
 | Combined root | The exploratory mix averages two sets of word logits, then averages the logistic and tree probabilities at the same inclusive 0.38 threshold. | [Paired workflow](mix/README.md) |
 | Combined root | The seven-projection mix replaces the 8B adapters and repeats the paired training comparison. | [Guarded workflow](mix_adapt/README.md) |
+| Combined root | The ordered overlap reranker preserves each paper's seven-projection output count and changes the within-paper ranking. | [Training, blind inference and packaging](rerank/README.md) |
 
 ## Inputs and environment
 
