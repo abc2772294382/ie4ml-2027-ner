@@ -13,6 +13,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | The seven-projection mix replaces the 8B adapters and repeats the paired training comparison. | [Guarded workflow](mix_adapt/README.md) |
 | Combined root | The ordered overlap reranker preserves each paper's seven-projection output count and changes the within-paper ranking. | [Training, blind inference and packaging](rerank/README.md) |
 | Combined root | The neural overlap vote adds a third probability estimate while preserving each paper's output count. | [Training, tests and prediction](neighbor/README.md) |
+| Combined root | A first-word pointer model gives a single bonus to same-type overlapping proposals at a fixed output count. | [Training, tests and prediction](pointer/README.md) |
 
 ## Inputs and environment
 
