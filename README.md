@@ -15,6 +15,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | The neural overlap vote adds a third probability estimate while preserving each paper's output count. | [Training, tests and prediction](neighbor/README.md) |
 | Combined root | A first-word pointer model gives a single bonus to same-type overlapping proposals at a fixed output count. | [Training, tests and prediction](pointer/README.md) |
 | Combined root | Calibrate the number of predictions per paper while preserving the pointer ranking. | [Count calibration and inference](quota/README.md) |
+| Combined root | Keep calibrated predictions and add uncovered spans when the first-word and last-word models agree. | [Two-direction agreement](tail/README.md) |
 
 ## Inputs and environment
 
