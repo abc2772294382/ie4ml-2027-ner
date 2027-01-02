@@ -17,6 +17,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | Calibrate the number of predictions per paper while preserving the pointer ranking. | [Count calibration and inference](quota/README.md) |
 | Combined root | Keep calibrated predictions and add uncovered spans when the first-word and last-word models agree. | [Two-direction agreement](tail/README.md) |
 | Combined root | Calibrate isolated additions and removals near the selection threshold. Require agreement across four training subsets. | [Local calibration](local/README.md) |
+| Combined root | Exchange isolated mentions in separate sentences while preserving each paper's counts for every type. | [Paired selection](paired/README.md) |
 
 ## Inputs and environment
 
