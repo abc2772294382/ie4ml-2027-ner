@@ -19,6 +19,7 @@ Choose a workflow for [IE4ML](https://nfdi4ds.github.io/nslp-sdp-2027/docs/ie4ml
 | Combined root | Calibrate isolated additions and removals near the selection threshold. Require agreement across four training subsets. | [Local calibration](local/README.md) |
 | Combined root | Exchange isolated mentions in separate sentences while preserving each paper's counts for every type. | [Paired selection](paired/README.md) |
 | Combined root | Adjust only isolated mentions near the original cutoff using the change in each paper's initial count. | [Document calibration](counts/README.md) |
+| Combined root | Compare overlapping mentions using other occurrences in the same paper and the gains from four possible decisions. | [Joint decisions](context_pairs/README.md) |
 
 ## Inputs and environment
 
